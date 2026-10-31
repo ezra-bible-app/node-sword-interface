@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const RELEASE_TAG = 'v1.8.900-2022-11-06';
+const RELEASE_TAG = 'v1.9.0-2026-10-31';
 const API_URL = `https://api.github.com/repos/ezra-bible-app/sword-build-win32/releases/tags/${RELEASE_TAG}`;
 
 function fetchJson(url, headers = {}) {
