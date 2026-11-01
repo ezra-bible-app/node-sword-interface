@@ -20,6 +20,8 @@
 #define _NODE_SWORD_INTERFACE
 
 #include <napi.h>
+#include <memory>
+#include "napi_http_bridge.hpp"
 #include "sword_status_reporter.hpp"
 #include "sword_translation_helper.hpp"
 
@@ -46,6 +48,7 @@ class NodeSwordInterface : public Napi::ObjectWrap<NodeSwordInterface> {
 public:
     static Napi::Object Init(Napi::Env env, Napi::Object exports);
     NodeSwordInterface(const Napi::CallbackInfo& info);
+    virtual ~NodeSwordInterface();
 
 private:
     static Napi::FunctionReference constructor;
@@ -103,6 +106,7 @@ private:
 
     Napi::Value getSwordTranslation(const Napi::CallbackInfo& info);
     Napi::Value getBookAbbreviation(const Napi::CallbackInfo& info);
+    Napi::Value setHttpsHandler(const Napi::CallbackInfo& info);
     Napi::Value getSwordVersion(const Napi::CallbackInfo& info);
     Napi::Value getSwordPath(const Napi::CallbackInfo& info);
     Napi::Value unTarGZ(const Napi::CallbackInfo& info);
@@ -123,6 +127,7 @@ private:
     SwordTranslationHelper* _swordTranslationHelper;
     SwordStatusReporter _swordStatusReporter;
     ModuleSearchWorker* _currentModuleSearchWorker;
+    std::shared_ptr<NapiHttpBridge> _httpBridge;
 
     std::string customHomeDir;
 };

@@ -1,0 +1,58 @@
+/* This file is part of node-sword-interface.
+
+   Copyright (C) 2019 - 2026 Tobias Klein <contact@tklein.info>
+
+   node-sword-interface is free software: you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation, either version 2 of the License, or
+   (at your option) any later version.
+
+   node-sword-interface is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of 
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+   See the GNU General Public License for more details.
+
+   You should have received a copy of the GNU General Public License
+   along with node-sword-interface. See the file COPYING.
+   If not, see <http://www.gnu.org/licenses/>. */
+
+#ifndef _NODE_HTTP_TRANSPORT
+#define _NODE_HTTP_TRANSPORT
+
+#include <memory>
+#include <vector>
+
+#include <remotetrans.h>
+#include <installmgr.h>
+
+#include "http_bridge.hpp"
+
+/** A SWORD RemoteTransport that delegates HTTP(S) requests to an HttpBridge. */
+class NodeHttpTransport : public sword::RemoteTransport {
+public:
+    NodeHttpTransport(const char* host, sword::StatusReporter* statusReporter, std::shared_ptr<HttpBridge> bridge);
+
+    virtual char getURL(const char* destPath, const char* sourceURL, sword::SWBuf* destBuf = 0);
+    virtual char putURL(const char* destURL, const char* sourcePath, sword::SWBuf* sourceBuf = 0);
+    virtual std::vector<struct sword::DirEntry> getDirList(const char* dirURL);
+
+private:
+    std::shared_ptr<HttpBridge> _bridge;
+};
+
+/** An InstallMgr that uses NodeHttpTransport for HTTP and HTTPS sources as long as a bridge is available. */
+class NodeInstallMgr : public sword::InstallMgr {
+public:
+    NodeInstallMgr(const char* privatePath, sword::StatusReporter* statusReporter, std::shared_ptr<HttpBridge> bridge)
+        : sword::InstallMgr(privatePath, statusReporter), _bridge(bridge) {}
+
+    void setHttpBridge(std::shared_ptr<HttpBridge> bridge) { _bridge = bridge; }
+
+protected:
+    virtual sword::RemoteTransport* createHTTPTransport(const char* host, sword::StatusReporter* statusReporter);
+
+private:
+    std::shared_ptr<HttpBridge> _bridge;
+};
+
+#endif // _NODE_HTTP_TRANSPORT

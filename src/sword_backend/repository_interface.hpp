@@ -23,11 +23,13 @@
 #include <string>
 #include <map>
 #include <future>
+#include <memory>
 
 #include "common_defs.hpp"
 #include "file_system_helper.hpp"
 #include "module_helper.hpp"
 #include "sword_status_reporter.hpp"
+#include "http_bridge.hpp"
 #include "installmgr.h"
 
 namespace sword {
@@ -49,6 +51,9 @@ public:
     virtual ~RepositoryInterface(){}
 
     void resetMgr();
+
+    /** Sets the bridge used for HTTP(S) transfers; without an available bridge SWORD's default transport is used. */
+    void setHttpBridge(std::shared_ptr<HttpBridge> httpBridge);
 
     int refreshRepositoryConfig();
     int refreshRemoteSources(bool force=false, std::map<std::string, bool>* repoUpdateStatus=0, std::function<void(unsigned int progress)>* progressCallback=0);
@@ -118,6 +123,7 @@ private:
     unsigned int _remoteSourceCount = 0;
     unsigned int _remoteSourceUpdateCount = 0;
     sword::InstallMgr* _installMgr = 0;
+    std::shared_ptr<HttpBridge> _httpBridge;
     SwordStatusReporter& _statusReporter;
     FileSystemHelper _fileSystemHelper;
     ModuleHelper& _moduleHelper;

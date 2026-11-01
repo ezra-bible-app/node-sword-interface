@@ -45,6 +45,7 @@
 #include "string_helper.hpp"
 #include "module_helper.hpp"
 #include "mutex.hpp"
+#include "node_http_transport.hpp"
 
 // Sword includes
 #include <installmgr.h>
@@ -106,7 +107,7 @@ void RepositoryInterface::resetMgr()
 
     // cout << "Initializing InstallMgr at " << this->_fileSystemHelper.getInstallMgrDir() << endl;
 
-    this->_installMgr = new InstallMgr(this->_fileSystemHelper.getInstallMgrDir().c_str(), &this->_statusReporter);
+    this->_installMgr = new NodeInstallMgr(this->_fileSystemHelper.getInstallMgrDir().c_str(), &this->_statusReporter, this->_httpBridge);
     this->_installMgr->setUserDisclaimerConfirmed(true);
 
     this->_installMgr->setTimeoutMillis(this->_timeoutMillis);
@@ -659,6 +660,15 @@ bool RepositoryInterface::isModuleAvailableInRepo(string moduleName, string repo
     }
 
     return false;
+}
+
+void RepositoryInterface::setHttpBridge(std::shared_ptr<HttpBridge> httpBridge)
+{
+    this->_httpBridge = httpBridge;
+
+    if (this->_installMgr != 0) {
+        static_cast<NodeInstallMgr*>(this->_installMgr)->setHttpBridge(httpBridge);
+    }
 }
 
 sword::InstallMgr* RepositoryInterface::getInstallMgr()

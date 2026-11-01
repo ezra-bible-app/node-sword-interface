@@ -118,6 +118,7 @@ Napi::Object NodeSwordInterface::Init(Napi::Env env, Napi::Object exports)
         InstanceMethod("mapVerseReference", &NodeSwordInterface::mapVerseReference),
         InstanceMethod("getSwordTranslation", &NodeSwordInterface::getSwordTranslation),
         InstanceMethod("getBookAbbreviation", &NodeSwordInterface::getBookAbbreviation),
+        InstanceMethod("setHttpsHandler", &NodeSwordInterface::setHttpsHandler),
         InstanceMethod("getSwordVersion", &NodeSwordInterface::getSwordVersion),
         InstanceMethod("getSwordPath", &NodeSwordInterface::getSwordPath),
         InstanceMethod("unTarGZ", &NodeSwordInterface::unTarGZ),
@@ -191,12 +192,44 @@ NodeSwordInterface::NodeSwordInterface(const Napi::CallbackInfo& info) : Napi::O
         this->_moduleHelper = new ModuleHelper(*(this->_moduleStore));
         this->_dictHelper = new DictHelper(*(this->_moduleStore));
         this->_repoInterface = new RepositoryInterface(this->_swordStatusReporter, *(this->_moduleHelper), *(this->_moduleStore), this->customHomeDir, timeoutMillis);
+        this->_httpBridge = std::make_shared<NapiHttpBridge>();
+        this->_repoInterface->setHttpBridge(this->_httpBridge);
         this->_moduleInstaller = new ModuleInstaller(*(this->_repoInterface), *(this->_moduleStore), this->customHomeDir);
         this->_napiSwordHelper = new NapiSwordHelper(*(this->_moduleHelper), *(this->_moduleStore));
         this->_textProcessor = new TextProcessor(*(this->_moduleStore), *(this->_moduleHelper));
         this->_moduleSearch = new ModuleSearch(*(this->_moduleStore), *(this->_moduleHelper), *(this->_textProcessor));
         this->_swordTranslationHelper = new SwordTranslationHelper(localeDir);
     }
+}
+
+NodeSwordInterface::~NodeSwordInterface()
+{
+    if (this->_httpBridge) {
+        this->_httpBridge->clearHandler();
+    }
+}
+
+Napi::Value NodeSwordInterface::setHttpsHandler(const Napi::CallbackInfo& info)
+{
+    Napi::Env env = info.Env();
+    Napi::HandleScope scope(env);
+
+    if (info.Length() != 1 || !(info[0].IsFunction() || info[0].IsNull())) {
+        Napi::TypeError::New(env, "A handler function or null expected").ThrowAsJavaScriptException();
+        return env.Undefined();
+    }
+
+    if (!this->_httpBridge) {
+        return env.Undefined();
+    }
+
+    if (info[0].IsNull()) {
+        this->_httpBridge->clearHandler();
+    } else {
+        this->_httpBridge->setHandler(env, info[0].As<Napi::Function>());
+    }
+
+    return env.Undefined();
 }
 
 int NodeSwordInterface::validateParams(const Napi::CallbackInfo& info, vector<ParamType> paramSpec) {
