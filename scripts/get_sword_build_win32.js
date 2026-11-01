@@ -137,7 +137,7 @@ async function main() {
     const extractedDirName = zipName.replace(/\.zip$/i, '');
     try {
       if (process.platform === 'win32') {
-        execFileSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Path '${zipPath}' -DestinationPath '.' -Force`], { stdio: 'inherit' });
+        execFileSync('tar.exe', ['-xf', zipPath, '-C', cwd], { stdio: 'inherit' });
       } else {
         // Prefer system unzip if available
         try {
