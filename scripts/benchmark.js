@@ -2,16 +2,17 @@
 // Run with: node --prof scripts/benchmark.js
 // Then process: node --prof-process isolate-*.log > profile.txt
 const NodeSwordInterface = require('../index.js');
+const moduleName = 'KJVA';
 
 async function runBenchmark() {
     const nsi = new NodeSwordInterface();
     
     // Check if KJV is installed
     const localModules = nsi.getAllLocalModules();
-    const kjvInstalled = localModules.some(m => m.name === 'KJV');
+    const moduleInstalled = localModules.some(m => m.name === moduleName);
     
-    if (!kjvInstalled) {
-        console.log('KJV module is not installed. Please install it first.');
+    if (!moduleInstalled) {
+        console.log(`${moduleName} module is not installed. Please install it first.`);
         console.log('Available modules:', localModules.map(m => m.name).join(', '));
         return;
     }
@@ -22,12 +23,12 @@ async function runBenchmark() {
     const times = [];
     let verseCount = 0;
     
-    console.log(`Running ${iterations} iterations of getBibleText("KJV") with markup enabled...`);
+    console.log(`Running ${iterations} iterations of getBibleText("${moduleName}") with markup enabled...`);
     console.log('Use --prof flag to generate V8 profiler output\n');
     
     for (let i = 0; i < iterations; i++) {
         const start = process.hrtime.bigint();
-        const verses = nsi.getBibleText('KJV');
+        const verses = nsi.getBibleText(moduleName);
         const end = process.hrtime.bigint();
         
         const durationMs = Number(end - start) / 1_000_000;
