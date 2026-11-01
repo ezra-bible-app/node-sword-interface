@@ -282,6 +282,8 @@ class NodeSwordInterface {
     const localesDir = path.join(localesBasePath, './locales.d');
     this.nativeInterface = new nodeSwordInterfaceModule.NodeSwordInterface(customHomeDir, localesDir, timeoutMillis);
 
+    // Set the HTTPS handler if specified in the options
+    // (default is to use Node.js HTTPS handler)
     if (!options || options.useNodeHttps !== false) {
       this.nativeInterface.setHttpsHandler(nodeHttpsHandler);
     }
