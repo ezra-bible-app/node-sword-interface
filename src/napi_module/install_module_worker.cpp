@@ -49,8 +49,15 @@ void InstallModuleWorker::swordUpdateCB(double dltotal, double dlnow)
     if (dlnow < 0.0) // Special care (see warning above)
         dlnow = 0.0;
 
-    this->_totalPercent = calculateIntPercentage<double>(dlnow + this->_completedBytes, this->_totalBytes);
     this->_filePercent  = calculateIntPercentage(dlnow, dltotal);
+
+    if (this->_totalBytes > 0) {
+        this->_totalPercent = calculateIntPercentage<double>(dlnow + this->_completedBytes, this->_totalBytes);
+    } else {
+        // Single file downloads (like module zip archives) do not trigger the pre-status callback
+        // and thus have no known overall size. The file percentage is the total percentage then.
+        this->_totalPercent = this->_filePercent;
+    }
 
     this->sendExecutionProgress(this->_totalPercent, this->_filePercent, "");
 }
