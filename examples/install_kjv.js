@@ -19,7 +19,10 @@
 // Note that this uses the sources within this directory structure.
 // After installing via NPM you would use this require call: require('node-sword-interface');
 const NodeSwordInterface = require('../index.js');
-const nsi = new NodeSwordInterface();
+
+// All HTTP(S) downloads are performed by the Node.js based transport built into index.js (this is the default).
+// Pass { useNodeHttps: false } as the fourth argument to use the transport built into SWORD (libcurl) instead.
+const nsi = new NodeSwordInterface(undefined, undefined, undefined, { useNodeHttps: true });
 
 async function installKJV() {
   console.log("Updating repository configuration ...");
@@ -27,7 +30,11 @@ async function installKJV() {
 
   console.log("Installing King James module");
   // Install the King James Version (Uses the internet connection to download and install the module)
-  await nsi.installModule('CrossWire', 'KJV');
+  await nsi.installModule('CrossWire', 'KJV', (progress) => {
+    // KJV is a single file download, so the progress is reported as file percentage
+    process.stdout.write(`\r${progress.filePercent}%`);
+  });
+  process.stdout.write('\n');
 }
 
 installKJV().then(() => {
