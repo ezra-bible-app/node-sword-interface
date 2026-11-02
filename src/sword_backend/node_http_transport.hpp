@@ -32,7 +32,22 @@ class NodeHttpTransport : public sword::RemoteTransport {
 public:
     NodeHttpTransport(const char* host, sword::StatusReporter* statusReporter, std::shared_ptr<HttpBridge> bridge);
 
+    /**
+     * Downloads a URL through the HTTP bridge, writing the response to destBuf
+     * when provided or to destPath otherwise. File downloads create parent
+     * directories; requests use the configured timeout and TLS settings and
+     * report progress or termination through SWORD's status reporter.
+     * Returns 0 on success, -1 if terminated, -2 if the bridge is unavailable
+     * or the connection fails, -3 for access denied, -4 if not found, -5 for
+     * another HTTP error, or -10 for another error (including a missing
+     * destPath when destBuf is not provided).
+     */
     virtual char getURL(const char* destPath, const char* sourceURL, sword::SWBuf* destBuf = 0);
+
+    /**
+     * Uploads a file or buffer to a URL. Uploads are not supported by this
+     * transport; this method always returns -5.
+     */
     virtual char putURL(const char* destURL, const char* sourcePath, sword::SWBuf* sourceBuf = 0);
 
     /**
