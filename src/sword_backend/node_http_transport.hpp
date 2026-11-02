@@ -34,6 +34,13 @@ public:
 
     virtual char getURL(const char* destPath, const char* sourceURL, sword::SWBuf* destBuf = 0);
     virtual char putURL(const char* destURL, const char* sourcePath, sword::SWBuf* sourceBuf = 0);
+
+    /**
+     * Retrieves and parses a remote directory listing.
+     * Entry sizes are reported in bytes, directory status is inferred from the
+     * entry name, and modification times are unavailable (zero). Returns an
+     * empty vector if the listing cannot be fetched.
+     */
     virtual std::vector<struct sword::DirEntry> getDirList(const char* dirURL);
 
 private:
