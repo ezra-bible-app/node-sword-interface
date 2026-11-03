@@ -31,7 +31,8 @@ This is the main class of node-sword-interface and it provides a set of static f
 **Kind**: global class  
 
 * [NodeSwordInterface](#NodeSwordInterface)
-    * [new NodeSwordInterface(customHomeDir, localesBasePath, timeoutMillis)](#new_NodeSwordInterface_new)
+    * [new NodeSwordInterface(customHomeDir, localesBasePath, timeoutMillis, options)](#new_NodeSwordInterface_new)
+    * [.setHttpsHandler(handler)](#NodeSwordInterface+setHttpsHandler)
     * [.repositoryConfigExisting()](#NodeSwordInterface+repositoryConfigExisting) ⇒ <code>Boolean</code>
     * [.updateRepositoryConfig(progressCB)](#NodeSwordInterface+updateRepositoryConfig) ⇒ <code>Promise</code>
     * [.updateSingleRepositoryConfig(repoName)](#NodeSwordInterface+updateSingleRepositoryConfig) ⇒ <code>Promise</code>
@@ -89,7 +90,7 @@ This is the main class of node-sword-interface and it provides a set of static f
 
 <a name="new_NodeSwordInterface_new"></a>
 
-### new NodeSwordInterface(customHomeDir, localesBasePath, timeoutMillis)
+### new NodeSwordInterface(customHomeDir, localesBasePath, timeoutMillis, options)
 Creates an instance of NodeSwordInterface.
 
 
@@ -98,6 +99,19 @@ Creates an instance of NodeSwordInterface.
 | customHomeDir | <code>String</code> |  | Optional custom home directory for SWORD data. |
 | localesBasePath | <code>String</code> |  | Optional base path for locales (default: __dirname). |
 | timeoutMillis | <code>Number</code> | <code>20000</code> | Optional timeout in milliseconds for repository operations (default: 20000). |
+| options | <code>Object</code> |  | Optional settings. |
+| options.useNodeHttps | <code>Boolean</code> |  | Use the Node.js based HTTP(S) transport instead of the transport built into SWORD (default: true). |
+
+<a name="NodeSwordInterface+setHttpsHandler"></a>
+
+### nodeSwordInterface.setHttpsHandler(handler)
+Replaces the handler that performs HTTP(S) transfers for SWORD.
+
+**Kind**: instance method of [<code>NodeSwordInterface</code>](#NodeSwordInterface)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| handler | <code>function</code> \| <code>null</code> | A function handler(req, cb) as described for the default handler (nodeHttpsHandler), or null to switch back to the transport built into SWORD. |
 
 <a name="NodeSwordInterface+repositoryConfigExisting"></a>
 
