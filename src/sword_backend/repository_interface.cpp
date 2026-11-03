@@ -45,7 +45,7 @@
 #include "string_helper.hpp"
 #include "module_helper.hpp"
 #include "mutex.hpp"
-#include "node_http_transport.hpp"
+#include "node_install_mgr.hpp"
 
 // Sword includes
 #include <installmgr.h>

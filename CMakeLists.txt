@@ -39,6 +39,7 @@ ${CMAKE_SOURCE_DIR}/src/sword_backend/strongs_entry.cpp
 ${CMAKE_SOURCE_DIR}/src/sword_backend/module_store.cpp
 ${CMAKE_SOURCE_DIR}/src/sword_backend/repository_interface.cpp
 ${CMAKE_SOURCE_DIR}/src/sword_backend/node_http_transport.cpp
+${CMAKE_SOURCE_DIR}/src/sword_backend/node_install_mgr.cpp
 ${CMAKE_SOURCE_DIR}/src/sword_backend/sword_status_reporter.cpp
 ${CMAKE_SOURCE_DIR}/src/sword_backend/module_helper.cpp
 ${CMAKE_SOURCE_DIR}/src/sword_backend/dict_helper.cpp

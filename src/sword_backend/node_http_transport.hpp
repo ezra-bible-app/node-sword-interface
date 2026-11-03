@@ -23,7 +23,6 @@
 #include <vector>
 
 #include <remotetrans.h>
-#include <installmgr.h>
 
 #include "http_bridge.hpp"
 
@@ -57,21 +56,6 @@ public:
      * empty vector if the listing cannot be fetched.
      */
     virtual std::vector<struct sword::DirEntry> getDirList(const char* dirURL);
-
-private:
-    std::shared_ptr<HttpBridge> _bridge;
-};
-
-/** An InstallMgr that uses NodeHttpTransport for HTTP and HTTPS sources as long as a bridge is available. */
-class NodeInstallMgr : public sword::InstallMgr {
-public:
-    NodeInstallMgr(const char* privatePath, sword::StatusReporter* statusReporter, std::shared_ptr<HttpBridge> bridge)
-        : sword::InstallMgr(privatePath, statusReporter), _bridge(bridge) {}
-
-    void setHttpBridge(std::shared_ptr<HttpBridge> bridge) { _bridge = bridge; }
-
-protected:
-    virtual sword::RemoteTransport* createHTTPTransport(const char* host, sword::StatusReporter* statusReporter);
 
 private:
     std::shared_ptr<HttpBridge> _bridge;

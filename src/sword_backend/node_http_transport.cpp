@@ -141,12 +141,3 @@ vector<struct DirEntry> NodeHttpTransport::getDirList(const char* dirURL)
 
     return dirList;
 }
-
-RemoteTransport* NodeInstallMgr::createHTTPTransport(const char* host, StatusReporter* statusReporter)
-{
-    if (_bridge && _bridge->isAvailable()) {
-        return new NodeHttpTransport(host, statusReporter, _bridge);
-    }
-
-    return InstallMgr::createHTTPTransport(host, statusReporter);
-}
