@@ -85,6 +85,7 @@ char NodeHttpTransport::getURL(const char* destPath, const char* sourceURL, SWBu
         destBuf->append(result.body.data(), (long)result.body.size());
     }
 
+    if (term) return -1;
     return (char)result.status;
 }
 

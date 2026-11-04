@@ -19,6 +19,7 @@
 #ifndef _NODE_INSTALL_MGR
 #define _NODE_INSTALL_MGR
 
+#include <atomic>
 #include <memory>
 
 #include <installmgr.h>
@@ -32,11 +33,22 @@ public:
 
     void setHttpBridge(std::shared_ptr<HttpBridge> bridge);
 
+    /** Requests cancellation. The request is sticky: it also applies to transports created later,
+        until resetCancel() is called. */
+    void cancel();
+
+    /** Clears a previous cancellation request. Call at the start of an installation. */
+    void resetCancel();
+
+    bool isCancelRequested() const;
+
 protected:
     virtual sword::RemoteTransport* createHTTPTransport(const char* host, sword::StatusReporter* statusReporter);
+    virtual sword::RemoteTransport* createFTPTransport(const char* host, sword::StatusReporter* statusReporter);
 
 private:
     std::shared_ptr<HttpBridge> _bridge;
+    std::atomic<bool> _cancelRequested{false};
 };
 
 #endif // _NODE_INSTALL_MGR

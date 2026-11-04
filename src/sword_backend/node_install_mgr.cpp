@@ -33,11 +33,40 @@ void NodeInstallMgr::setHttpBridge(shared_ptr<HttpBridge> bridge)
     _bridge = bridge;
 }
 
+void NodeInstallMgr::cancel()
+{
+    _cancelRequested = true;
+    terminate();
+}
+
+void NodeInstallMgr::resetCancel()
+{
+    _cancelRequested = false;
+}
+
+bool NodeInstallMgr::isCancelRequested() const
+{
+    return _cancelRequested;
+}
+
 RemoteTransport* NodeInstallMgr::createHTTPTransport(const char* host, StatusReporter* statusReporter)
 {
+    RemoteTransport* transport;
+
     if (_bridge && _bridge->isAvailable()) {
-        return new NodeHttpTransport(host, statusReporter, _bridge);
+        transport = new NodeHttpTransport(host, statusReporter, _bridge);
+    } else {
+        transport = InstallMgr::createHTTPTransport(host, statusReporter);
     }
 
-    return InstallMgr::createHTTPTransport(host, statusReporter);
+    // SWORD creates a new transport per download, so a cancel arriving between downloads would be lost
+    if (_cancelRequested) transport->terminate();
+    return transport;
+}
+
+RemoteTransport* NodeInstallMgr::createFTPTransport(const char* host, StatusReporter* statusReporter)
+{
+    RemoteTransport* transport = InstallMgr::createFTPTransport(host, statusReporter);
+    if (_cancelRequested) transport->terminate();
+    return transport;
 }

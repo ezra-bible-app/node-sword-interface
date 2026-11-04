@@ -27,6 +27,7 @@
 #include "repository_interface.hpp"
 #include "module_installer.hpp"
 #include "module_store.hpp"
+#include "node_install_mgr.hpp"
 
 using namespace std;
 using namespace sword;
@@ -72,10 +73,15 @@ int ModuleInstaller::installModule(string repoName, string moduleName)
         cerr << "Did not find module " << moduleName << " in repository " << repoName << endl;
         return -1;
     } else {
-        int result = this->_repoInterface.getInstallMgr()->installModule(this->_mgrForInstall, 0, moduleName.c_str(), remoteSource);
+        NodeInstallMgr* installMgr = static_cast<NodeInstallMgr*>(this->_repoInterface.getInstallMgr());
+        installMgr->resetCancel();
+        int result = installMgr->installModule(this->_mgrForInstall, 0, moduleName.c_str(), remoteSource);
+        const bool cancelled = installMgr->isCancelRequested();
         this->resetAllMgrs();
 
-        if (result != 0) {
+        if (cancelled && result != 0) {
+            return -1;
+        } else if (result != 0) {
             // cerr << "Error installing module: " << moduleName << " (write permissions?)" << endl;
             return result;
         } else {
@@ -86,7 +92,7 @@ int ModuleInstaller::installModule(string repoName, string moduleName)
 
 void ModuleInstaller::cancelInstallation()
 {
-    this->_repoInterface.getInstallMgr()->terminate();
+    static_cast<NodeInstallMgr*>(this->_repoInterface.getInstallMgr())->cancel();
 }
 
 int ModuleInstaller::uninstallModule(string moduleName)

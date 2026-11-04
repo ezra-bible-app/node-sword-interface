@@ -278,8 +278,8 @@ distance to the SWORD repository server.
 This function works asynchronously and returns a Promise object.
 
 If the installation fails, the Promise will be rejected with the following status codes (based on SWORD):
--1: General installation issue
--9: Installation cancelled by user or internet connection suddenly interrupted
+-1: General installation issue or installation cancelled by the user (see cancelInstallation)
+-9: No transport or empty directory listing (e.g. connection problem or module not found in the repository)
 
 **Kind**: instance method of [<code>NodeSwordInterface</code>](#NodeSwordInterface)  
 

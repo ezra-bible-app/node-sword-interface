@@ -139,4 +139,4 @@ For single-file downloads such as module archives SWORD does not call `StatusRep
 
 - `putURL()` (uploads) is not supported.
 - Only HTTP and HTTPS are handled; FTP sources still use SWORD's own FTP transport.
-- The termination path through `cancelInstallation()` has not been tested end to end with this transport.
+- Cancellation: `cancelInstallation()` calls `NodeInstallMgr::cancel()`, which sets a sticky flag and calls `InstallMgr::terminate()`. SWORD creates a new transport per download and `terminate()` is a no-op without an active transport, so `NodeInstallMgr` re-applies the flag to every transport it creates (HTTP and FTP). The active download is aborted through the handler's `isTerminated()` polling and `installModule` rejects with `-1`. The flag is cleared at the start of each `installModule`. A cancel arriving after the download finished (during unzip/installation) cannot be honoured, because SWORD offers no way to interrupt that step.
