@@ -1,6 +1,6 @@
 {
   "name": "node-sword-interface",
-  "version": "1.0.135",
+  "version": "1.0.136",
   "description": "Javascript (N-API) interface to SWORD library",
   "keywords": [
     "C++",
