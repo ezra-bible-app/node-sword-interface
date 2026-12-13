@@ -103,7 +103,12 @@ void NapiHttpBridge::setHandler(Napi::Env env, const Napi::Function& handler)
     clearHandler();
 
     std::lock_guard<std::mutex> lock(_mutex);
-    _tsfn = Napi::ThreadSafeFunction::New(env, handler, "SwordHttpsHandler", 0, 1);
+    // At environment teardown Node destroys the thread-safe function itself. The finalizer records
+    // this, so that a later clearHandler() (from the object finalizer) does not release a dead function.
+    std::shared_ptr<std::atomic<bool>> alive = std::make_shared<std::atomic<bool>>(true);
+    _tsfnAlive = alive;
+    _tsfn = Napi::ThreadSafeFunction::New(env, handler, "SwordHttpsHandler", 0, 1,
+                                          [alive](Napi::Env) { alive->store(false); });
     _tsfn.Unref(env); // an idle handler must not keep the process alive
     _available = true;
 }
@@ -116,7 +121,7 @@ void NapiHttpBridge::clearHandler()
 
     {
         std::lock_guard<std::mutex> lock(_mutex);
-        release = _available;
+        release = _available && _tsfnAlive && _tsfnAlive->load();
         _available = false;
         tsfn = _tsfn;
         pending.assign(_pending.begin(), _pending.end());

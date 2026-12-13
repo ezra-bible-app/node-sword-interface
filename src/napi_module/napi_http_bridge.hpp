@@ -47,6 +47,7 @@ private:
     std::mutex _mutex;
     Napi::ThreadSafeFunction _tsfn;
     std::atomic<bool> _available{false};
+    std::shared_ptr<std::atomic<bool>> _tsfnAlive;
     std::set<std::shared_ptr<State>> _pending;
 };
 

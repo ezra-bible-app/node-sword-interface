@@ -188,6 +188,8 @@ NodeSwordInterface::NodeSwordInterface(const Napi::CallbackInfo& info) : Napi::O
     }
 
     if (!homeDirError && !localeDirError) { // We only proceed if there has not been any issue with the homeDir or localeDir
+        // The locale manager must be set up before any SWORD manager/key exists (see SwordTranslationHelper).
+        this->_swordTranslationHelper = new SwordTranslationHelper(localeDir);
         this->_moduleStore = new ModuleStore(this->customHomeDir);
         this->_moduleHelper = new ModuleHelper(*(this->_moduleStore));
         this->_dictHelper = new DictHelper(*(this->_moduleStore));
@@ -198,7 +200,6 @@ NodeSwordInterface::NodeSwordInterface(const Napi::CallbackInfo& info) : Napi::O
         this->_napiSwordHelper = new NapiSwordHelper(*(this->_moduleHelper), *(this->_moduleStore));
         this->_textProcessor = new TextProcessor(*(this->_moduleStore), *(this->_moduleHelper));
         this->_moduleSearch = new ModuleSearch(*(this->_moduleStore), *(this->_moduleHelper), *(this->_textProcessor));
-        this->_swordTranslationHelper = new SwordTranslationHelper(localeDir);
     }
 }
 
