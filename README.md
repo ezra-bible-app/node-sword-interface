@@ -6,7 +6,9 @@ for any other nodejs-based software that needs to interface with the SWORD libra
 Bible modules and dictionary modules that are keyed with Strong's numbers. node-sword-interface works on Windows,
 macOS, Linux and Android (via [nodejs-mobile](https://code.janeasystems.com/nodejs-mobile)).
 
-The currently used SWORD version is SVN Rev. 3894 (1.9.x / sword trunk from November 2023).
+Source builds use SWORD commit `c41d2fd103cf56fa9cc277318b776c56c4232041` from
+the Ezra Bible App fork. Windows builds use the corresponding
+[sword-build-win32 v1.9.0-2026-12-26 release](https://github.com/ezra-bible-app/sword-build-win32/releases/tag/v1.9.0-2026-12-26).
 
 ## Features
 

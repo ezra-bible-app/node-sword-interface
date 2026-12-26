@@ -36,7 +36,8 @@ ModuleInstaller::ModuleInstaller(RepositoryInterface& repoInterface, ModuleStore
     : _repoInterface(repoInterface), _moduleStore(moduleStore)
 {
     this->_fileSystemHelper.setCustomHomeDir(customHomeDir);
-    this->_mgrForInstall = new SWMgr(this->_fileSystemHelper.getUserSwordDir().c_str());
+    this->_mgrForInstall = new SWMgr(this->_fileSystemHelper.getUserSwordDir().c_str(),
+                                     true, 0, false, customHomeDir.empty());
 }
 
 ModuleInstaller::~ModuleInstaller()

@@ -21,6 +21,8 @@
 # This script gets the SWORD sources from the Crosswire SWORD mirror repo (set up by the BibleTime folks)
 # and then builds it as static library.
 
+set -e
+
 # If the environment variable LINK_SYSTEM_SWORD is set to 1 then we directly exit without building SWORD.
 if [ "$LINK_SYSTEM_SWORD" = "1" ]; then
     echo "Linking system SWORD library!"
@@ -31,7 +33,7 @@ fi
 
 # CLONE SWORD
 git clone https://github.com/ezra-bible-app/crosswire-sword sword
-git -C sword checkout sword-1-9-0-bugfix-5
+git -C sword checkout c41d2fd103cf56fa9cc277318b776c56c4232041
 patch --batch --forward -d sword -p 0 < patch/sword_globconf.patch
 
 # PATCHES
