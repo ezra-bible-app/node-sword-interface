@@ -77,6 +77,7 @@ const searchMutex = new Mutex();
  * @property {Boolean} hasStrongs - Information on whether the module has Strong's numbers
  * @property {Boolean} hasGreekStrongsKeys - Information on whether the module has Strong's based keys (Greek)
  * @property {Boolean} hasHebrewStrongsKeys - Information on whether the module has Strong's based keys (Hebrew)
+ * @property {Boolean} hasDailyDevotion - Whether the module declares Feature=DailyDevotion
  * @property {Boolean} hasFootnotes - Information on whether the module has footnotes
  * @property {Boolean} hasHeadings - Information on whether the module has headings
  * @property {Boolean} hasRedLetterWords - Information on whether the module has red letter words

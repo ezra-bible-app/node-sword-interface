@@ -794,6 +794,7 @@ An object representation of a SWORD module.
 | hasStrongs | <code>Boolean</code> | Information on whether the module has Strong's numbers |
 | hasGreekStrongsKeys | <code>Boolean</code> | Information on whether the module has Strong's based keys (Greek) |
 | hasHebrewStrongsKeys | <code>Boolean</code> | Information on whether the module has Strong's based keys (Hebrew) |
+| hasDailyDevotion | <code>Boolean</code> | Whether the module declares Feature=DailyDevotion |
 | hasFootnotes | <code>Boolean</code> | Information on whether the module has footnotes |
 | hasHeadings | <code>Boolean</code> | Information on whether the module has headings |
 | hasRedLetterWords | <code>Boolean</code> | Information on whether the module has red letter words |

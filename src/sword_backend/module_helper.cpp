@@ -43,7 +43,12 @@ bool ModuleHelper::moduleHasFeature(sword::SWModule* module, std::string feature
     return this->moduleHasKeyValuePair(module, "Feature", feature);
 }
 
-bool ModuleHelper::moduleHasKeyValuePair(sword::SWModule* module, std::string key, std::string value)
+bool ModuleHelper::moduleHasExactFeature(sword::SWModule* module, std::string feature)
+{
+    return this->moduleHasKeyValuePair(module, "Feature", feature, true);
+}
+
+bool ModuleHelper::moduleHasKeyValuePair(sword::SWModule* module, std::string key, std::string value, bool exact)
 {
     bool hasKeyValuePair = false;
     ConfigEntMap::const_iterator it = module->getConfig().lower_bound(key.c_str());
@@ -51,7 +56,7 @@ bool ModuleHelper::moduleHasKeyValuePair(sword::SWModule* module, std::string ke
 
     for(; it !=end; ++it) {
         string currentValue = string(it->second.c_str());
-        if (currentValue.find(value) != string::npos) {
+        if (exact ? currentValue == value : currentValue.find(value) != string::npos) {
             hasKeyValuePair = true;
             break;
         }

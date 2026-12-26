@@ -42,6 +42,7 @@ public:
 
     bool moduleHasGlobalOption(sword::SWModule* module, std::string globalOption);
     bool moduleHasFeature(sword::SWModule* module, std::string feature);
+    bool moduleHasExactFeature(sword::SWModule* module, std::string feature);
     bool moduleHasBook(sword::SWModule* module, std::string bookCode);
 
     std::vector<std::string> getBookList(std::string moduleName);
@@ -54,7 +55,7 @@ public:
     std::vector<std::string> getModuleHistoryEntries(sword::SWModule* module);
 
 private:
-    bool moduleHasKeyValuePair(sword::SWModule* module, std::string key, std::string value);
+    bool moduleHasKeyValuePair(sword::SWModule* module, std::string key, std::string value, bool exact=false);
     ModuleStore& _moduleStore;
     std::vector<std::string> _brokenMarkupModules;
     std::vector<std::string> _inconsistentClosingEndDivModules;

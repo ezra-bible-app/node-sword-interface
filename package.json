@@ -1,6 +1,6 @@
 {
   "name": "node-sword-interface",
-  "version": "1.0.137",
+  "version": "1.0.138",
   "description": "Javascript (N-API) interface to SWORD library",
   "keywords": [
     "C++",
@@ -19,6 +19,7 @@
     "deploy": "scripts/deploy_local.sh",
     "postinstall": "node scripts/postinstall.js",
     "test": "jest",
+    "test:devotional": "node test/devotional_check.js",
     "release": "./scripts/release.sh"
   },
   "author": "Tobias Klein",

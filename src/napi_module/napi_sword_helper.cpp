@@ -129,6 +129,7 @@ void NapiSwordHelper::swordModuleToNapiObject(const Napi::Env& env, SWModule* sw
 
     object["hasGreekStrongsKeys"] = Napi::Boolean::New(env, this->_moduleHelper.moduleHasFeature(swModule, "GreekDef"));
     object["hasHebrewStrongsKeys"] = Napi::Boolean::New(env, this->_moduleHelper.moduleHasFeature(swModule, "HebrewDef"));
+    object["hasDailyDevotion"] = Napi::Boolean::New(env, this->_moduleHelper.moduleHasExactFeature(swModule, "DailyDevotion"));
     
     // Add module history entries
     std::vector<std::string> historyEntries = this->_moduleHelper.getModuleHistoryEntries(swModule);
