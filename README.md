@@ -1,10 +1,11 @@
 # node-sword-interface
-node-sword-interface is a [nodejs](https://nodejs.org) module that wraps the [SWORD library](http://www.crosswire.org/sword/)
-which gives access to Bible text modules and related ressources. It has been created for use within the
-[Ezra Bible App](https://github.com/ezra-bible-app/ezra-bible-app) Bible study software, but it can also be used
-for any other nodejs-based software that needs to interface with the SWORD library. node-sword-interface supports
-Bible modules and dictionary modules that are keyed with Strong's numbers. node-sword-interface works on Windows,
-macOS, Linux and Android (via [nodejs-mobile](https://code.janeasystems.com/nodejs-mobile)).
+node-sword-interface is a [Node.js](https://nodejs.org) N-API module that wraps the [SWORD library](http://www.crosswire.org/sword/)
+and provides access to Bible texts and other SWORD modules. It was created for use in the
+[Ezra Bible App](https://github.com/ezra-bible-app/ezra-bible-app), but can be used by any Node.js application
+that needs to read or manage SWORD modules.
+
+It supports Bibles, dictionaries and lexicons, commentaries and daily devotional modules. The package works on
+Windows, macOS, Linux, Android (via [nodejs-mobile](https://code.janeasystems.com/nodejs-mobile)) and iOS.
 
 Source builds use SWORD commit `c41d2fd103cf56fa9cc277318b776c56c4232041` from
 the Ezra Bible App fork. Windows builds use the corresponding
@@ -12,20 +13,32 @@ the Ezra Bible App fork. Windows builds use the corresponding
 
 ## Features
 
-node-sword-interface focusses on discovery, installation/removal and text loading of SWORD modules. It currently covers the following usecases:
+node-sword-interface focuses on discovery, installation/removal and text loading of SWORD modules.
 
-- Update SWORD repository configuration
-- List SWORD repositories
-- List remote modules (Bible modules or dictionary modules)
-- List local modules (Bible modules or dictionary modules)
-- Get a list of updated modules
-- Install a module
-- Uninstall a module
-- Get information about a module
-- Get the text of a Bible book
-- Get the text of the whole Bible
-- Search within a Bible module
-- Retrieve info based on Strong's number
+- Manage and refresh the local SWORD repository configuration
+- List repositories and modules by repository, language and module type
+- Filter modules by headings, Strong's support or dictionary Strong's keys
+- Discover updated modules, including optional beta-repository modules
+- Install, cancel and uninstall modules
+- Save unlock keys and check whether modules are readable
+- Work with Bible, dictionary/lexicon (`DICT`), commentary (`COMMENTARY`) and daily devotional (`DEVOTIONAL`) modules
+- Read raw module entries and complete verses, chapters, books or Bibles
+- Read book introductions and section headers
+- Navigate verse references, OSIS reference ranges and chapter/verse counts
+- Map verse references between Bible modules
+- Enable or disable module markup, including Strong's markup
+- Search Bible modules with phrase, multi-word or Strong's search options
+- Cancel an ongoing module search
+- Retrieve Hebrew and Greek Strong's entries and dictionary keys
+- Translate SWORD strings and Bible abbreviations for supported locales
+- Access platform-specific SWORD paths and library version information
+- Extract `.zip` and `.tar.gz` archives
+
+### HTTP(S) downloads
+
+Remote repository operations and module downloads use a Node.js `http`/`https` transport by default.
+The built-in SWORD transport can be selected instead, and a custom transport handler can be installed at
+runtime. See [the HTTP(S) transport documentation](doc/https_transport.md) for details.
 
 ## Example: Installing the KJV module
 
@@ -35,19 +48,22 @@ The following example can be executed (after building node-sword-interface) usin
 
 ```javascript
 const NodeSwordInterface = require('node-sword-interface');
-var interface = new NodeSwordInterface();
+
+// The Node.js HTTP(S) transport is used by default.
+const sword = new NodeSwordInterface();
 
 async function installKJV() {
-  console.log("Updating repository configuration ...");
-  await interface.updateRepositoryConfig();
+  console.log('Updating repository configuration ...');
+  await sword.updateRepositoryConfig();
 
-  console.log("Installing King James module");
-  // Install the King James Version (Uses the internet connection to download and install the module)
-  await interface.installModule('KJV');
+  console.log('Installing King James module');
+  await sword.installModule('CrossWire', 'KJV', (progress) => {
+    console.log(progress);
+  });
 }
 
 installKJV().then(() => {
-  console.log("Installation of KJV successfully completed!");
+  console.log('Installation of KJV successfully completed!');
 });
 ```
 
@@ -93,8 +109,8 @@ The Javascript API of node-sword-interface is documented [here](API.md).
 ### Dependencies
 
 Before installing node-sword-interface you need to make sure that the following dependencies are installed:
-- C++11 compiler toolchain
-- nodejs (A version that supports N-API version >= 4, like 8.16.0, 10.16.0 or 12.0.0 (see [N-API Version Matrix](https://nodejs.org/api/n-api.html#n_api_n_api_version_matrix)))
+- C++11-compatible compiler toolchain
+- Node.js with a sufficiently recent N-API runtime (Node 18 or newer is used by the project CI)
 - Git
 - Mac/Linux dependencies:
     - CURL library with development headers
@@ -112,16 +128,16 @@ To install the dependencies issue the following command on a Debian/Ubuntu based
 
 #### Install dependencies on macOS
 
-1. Install XCode from the App Store
-2. Install Command Line Developer Tools (contains Compiler toolchain, git, etc.) by running this command:<br/> `xcode-select --install`   
-3. Install the homebrew package manager by running this command:<br/> `/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"`
-4. Install some packages with homebrew by running this command:<br/> `brew install pkg-config cmake npm`
+1. Install Xcode from the App Store.
+2. Install the Command Line Developer Tools (which include the compiler toolchain and Git): `xcode-select --install`
+3. Install [Homebrew](https://brew.sh/) if needed.
+4. Install the required build tools: `brew install pkg-config cmake npm`
 
 #### Install dependencies on Windows
 
-1. Install [git](https://git-scm.com/download/win).
-2. Install [nodejs](https://nodejs.org). Important note: Ensure to install the *x86 version* (32-bit) of nodejs 14.x.
-   Furthermore, when the setup assistant asks about *Tools for native modules*, make sure to tick the checkbox *Automatically install the necessary tools*. This will then install the windows build tools required to build node-sword-interface.
+1. Install [Git](https://git-scm.com/download/win).
+2. Install [Node.js](https://nodejs.org). The Windows build is currently tested with a 32-bit (`ia32`) Node.js installation.
+   When the setup assistant asks about tools for native modules, enable *Automatically install the necessary tools* to install the Windows build tools required by node-sword-interface.
 
 ![Tools for native addons](https://raw.githubusercontent.com/ezra-bible-app/ezrabibleapp.net/master/assets/screenshots/nodejs_tools_for_native_addons.png)
 
@@ -131,6 +147,16 @@ Once the dependencies are available you can install and build the latest node-sw
 
     npm install node-sword-interface
 
-On Windows, you need to add `--arch=ia32` at the end of the command:
+On Windows, the tested build is 32-bit; add `--arch=ia32` to the install command:
 
     npm install node-sword-interface --arch=ia32
+
+### Build from source
+
+The native addon is built with `node-gyp`. After the platform dependencies above are installed:
+
+    npm install
+    npm run build
+
+The build scripts compile SWORD locally on macOS, Linux, Android and iOS. On Windows they download the
+matching prebuilt SWORD library artifacts. Use `npm run clean` to remove native build output.
