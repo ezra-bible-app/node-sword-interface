@@ -128,17 +128,15 @@ SWModule* ModuleStore::getLocalModule(string moduleName)
 vector<string> ModuleStore::getModuleLanguages(ModuleType moduleType)
 {
     vector<string> languages;
-    string moduleTypeFilter = RepositoryInterface::getModuleTypeString(moduleType);
 
     for (ModMap::iterator modIterator = this->_mgr->Modules.begin();
          modIterator != this->_mgr->Modules.end();
          modIterator++) {
         
         SWModule* currentModule = (SWModule*)modIterator->second;
-        string moduleType = string(currentModule->getType());
         string moduleLanguage = string(currentModule->getLanguage());
 
-        if (moduleTypeFilter == "ANY" || moduleType == moduleTypeFilter) {
+        if (RepositoryInterface::moduleMatchesType(currentModule, moduleType)) {
 
             if (std::find(languages.begin(),
                           languages.end(),                       // Only accept add the language if we do not
@@ -155,7 +153,6 @@ vector<string> ModuleStore::getModuleLanguages(ModuleType moduleType)
 vector<SWModule*> ModuleStore::getAllLocalModules(ModuleType moduleType)
 {
     vector<SWModule*> allLocalModules;
-    string moduleTypeFilter = RepositoryInterface::getModuleTypeString(moduleType);
     vector<string> languages = this->getModuleLanguages(moduleType);
 
     for (unsigned int i = 0; i < languages.size(); i++) {
@@ -166,10 +163,9 @@ vector<SWModule*> ModuleStore::getAllLocalModules(ModuleType moduleType)
             modIterator++) {
             
             SWModule* currentModule = (SWModule*)modIterator->second;
-            string moduleType = string(currentModule->getType());
             string moduleLanguage = string(currentModule->getLanguage());
 
-            if ((moduleTypeFilter == "ANY" || moduleType == moduleTypeFilter) && (moduleLanguage == currentLanguage)) {
+            if (RepositoryInterface::moduleMatchesType(currentModule, moduleType) && (moduleLanguage == currentLanguage)) {
                 allLocalModules.push_back(currentModule);
             }
         }

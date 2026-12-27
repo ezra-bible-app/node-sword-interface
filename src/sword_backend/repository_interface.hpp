@@ -73,6 +73,7 @@ public:
     unsigned int getRepoModuleCount(std::string repoName, ModuleType moduleType=ModuleType::bible);
     std::vector<std::string> getRepoLanguages(std::string repoName, ModuleType moduleType=ModuleType::bible);
     unsigned int getRepoLanguageModuleCount(std::string repoName, std::string languageCode, ModuleType moduleType=ModuleType::bible);
+    static bool moduleMatchesType(sword::SWModule* module, ModuleType moduleType);
     bool isModuleAvailableInRepo(std::string moduleName, std::string repoName="all");
     std::string getModuleRepo(std::string moduleName);
     sword::InstallSource* getRemoteSource(std::string remoteSourceName);
@@ -96,6 +97,9 @@ public:
                 break;
             case ModuleType::commentary:
                 moduleTypeFilter = "Commentaries";
+                break;
+            case ModuleType::devotional:
+                moduleTypeFilter = "Daily Devotional";
                 break;
             case ModuleType::images:
                 moduleTypeFilter = "Images";

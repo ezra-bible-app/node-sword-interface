@@ -31,6 +31,7 @@ enum class ModuleType {
     bible,
     dict,
     commentary,
+    devotional,
     images,
     maps,
     any

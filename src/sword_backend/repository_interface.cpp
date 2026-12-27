@@ -292,20 +292,33 @@ vector<string> RepositoryInterface::getRepoNames()
     return sourceNames;
 }
 
+bool RepositoryInterface::moduleMatchesType(SWModule* module, ModuleType moduleType)
+{
+    if (moduleType == ModuleType::any) {
+        return true;
+    }
+
+    if (moduleType == ModuleType::devotional) {
+        // SWORD getType() reports Daily Devotional modules as Lexicons / Dictionaries, so match their Category instead.
+        const char* category = module->getConfigEntry("Category");
+        return category != nullptr && string(category) == "Daily Devotional";
+    }
+
+    return string(module->getType()) == RepositoryInterface::getModuleTypeString(moduleType);
+}
+
 vector<SWModule*> RepositoryInterface::getAllRepoModules(string repoName, ModuleType moduleType)
 {
     vector<SWModule*> modules;
     InstallSource* remoteSource = this->getRemoteSource(repoName);
-    string moduleTypeString = RepositoryInterface::getModuleTypeString(moduleType);
 
     if (remoteSource != 0) {
         SWMgr* mgr = remoteSource->getMgr();
 
         for (ModMap::const_iterator it = mgr->Modules.begin(); it != mgr->Modules.end(); it++) {
             SWModule* currentModule = it->second;
-            string currentModuleType = currentModule->getType();
 
-            if (moduleTypeString == "ANY" || currentModuleType == moduleTypeString) {
+            if (RepositoryInterface::moduleMatchesType(currentModule, moduleType)) {
                 modules.push_back(currentModule);
             }
         }
@@ -337,12 +350,10 @@ vector<SWModule*> RepositoryInterface::getRepoModulesByLang(string repoName,
     vector<SWModule*> allModules = this->getAllRepoModules(repoName, moduleType);
     vector<SWModule*> selectedLanguageModules;
 
-    string moduleTypeFilter = RepositoryInterface::getModuleTypeString(moduleType);
-
     for (unsigned int i = 0; i < allModules.size(); i++) {
       SWModule* currentModule = allModules[i];
 
-      if ((moduleTypeFilter == "ANY" || currentModule->getType() == moduleTypeFilter) &&
+      if (RepositoryInterface::moduleMatchesType(currentModule, moduleType) &&
           (currentModule->getLanguage() == languageCode)) {
 
         bool hasHeadings = this->_moduleHelper.moduleHasGlobalOption(currentModule, "Headings");

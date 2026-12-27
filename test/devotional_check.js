@@ -70,6 +70,12 @@ try {
   checkMetadata(nsi.getAllLocalModules('DICT'));
   checkMetadata(nsi.getAllRepoModules('Fixture', 'DICT'));
   checkMetadata(nsi.getRepoModulesByLang('Fixture', 'en', 'DICT'));
+  assert.deepEqual(nsi.getAllLocalModules('DEVOTIONAL').map(module => module.name), ['CATEGORY']);
+  assert.deepEqual(nsi.getAllRepoModules('Fixture', 'DEVOTIONAL').map(module => module.name), ['CATEGORY']);
+  assert.deepEqual(nsi.getRepoModulesByLang('Fixture', 'en', 'DEVOTIONAL').map(module => module.name), ['CATEGORY']);
+  assert.deepEqual(nsi.getRepoLanguages('Fixture', 'DEVOTIONAL'), ['en']);
+  assert.equal(nsi.getRepoModuleCount('Fixture', 'DEVOTIONAL'), 1);
+  assert.equal(nsi.getRepoLanguageModuleCount('Fixture', 'en', 'DEVOTIONAL'), 1);
   assert.equal(nsi.getLocalModule('DAILY').hasDailyDevotion, true);
   assert.equal(nsi.getRepoModule('Fixture', 'DAILY').hasDailyDevotion, true);
   assert.match(nsi.getRawModuleEntry('DAILY', '01.01'), /John\.1\.1/);
