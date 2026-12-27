@@ -33,7 +33,7 @@ fi
 
 # CLONE SWORD
 git clone https://github.com/ezra-bible-app/crosswire-sword sword
-git -C sword checkout c41d2fd103cf56fa9cc277318b776c56c4232041
+git -C sword checkout cc09a6185e17c3cb10de804a65e46e7c15e75473
 patch --batch --forward -d sword -p 0 < patch/sword_globconf.patch
 
 # PATCHES

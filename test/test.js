@@ -75,6 +75,16 @@ describe('NodeSwordInterface', () => {
     expect(genesisResults.every((verse) => verse.bibleBookShortTitle === 'Gen')).toBe(true);
   }, 30000);
 
+  test('should support optional heading exclusion in module searches', async () => {
+    const defaultResults = await nsi.getModuleSearchResults('KJV', 'God', undefined, 'phrase');
+    const explicitDefaultResults = await nsi.getModuleSearchResults('KJV', 'God', undefined, 'phrase', 'BIBLE', false, false, false, false);
+    const noHeadingResults = await nsi.getModuleSearchResults('KJV', 'God', undefined, 'phrase', 'BIBLE', false, false, false, true);
+
+    expect(explicitDefaultResults.length).toBe(defaultResults.length);
+    expect(noHeadingResults.length).toBeGreaterThan(0);
+    expect(noHeadingResults.length).toBeLessThanOrEqual(defaultResults.length);
+  }, 30000);
+
   test('should reject unknown book scopes and allow the next search', async () => {
     await expect(nsi.getModuleSearchResults('KJV', 'God', undefined, 'phrase', 'NotABook'))
       .rejects.toThrow('Unknown or unsupported book search scope!');

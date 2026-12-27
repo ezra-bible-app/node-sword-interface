@@ -7,9 +7,9 @@ that needs to read or manage SWORD modules.
 It supports Bibles, dictionaries and lexicons, commentaries and daily devotional modules. The package works on
 Windows, macOS, Linux, Android (via [nodejs-mobile](https://code.janeasystems.com/nodejs-mobile)) and iOS.
 
-Source builds use SWORD commit `c41d2fd103cf56fa9cc277318b776c56c4232041` from
+Source builds use SWORD commit `cc09a6185e17c3cb10de804a65e46e7c15e75473` from
 the Ezra Bible App fork. Windows builds use the corresponding
-[sword-build-win32 v1.9.0-2026-12-26 release](https://github.com/ezra-bible-app/sword-build-win32/releases/tag/v1.9.0-2026-12-26).
+[sword-build-win32 v1.9.0-2026-12-27 release](https://github.com/ezra-bible-app/sword-build-win32/releases/tag/v1.9.0-2026-12-27).
 
 ## Features
 

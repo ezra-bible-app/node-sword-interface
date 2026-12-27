@@ -670,6 +670,7 @@ class NodeSwordInterface {
    * @param {Boolean} isCaseSensitive - Whether the search is case sensitive
    * @param {Boolean} useExtendedVerseBoundaries - Whether the search should use extended verse boundaries (Two verses instead of one) in case of a multi word search.
    * @param {Boolean} filterOnWordBoundaries - Whether to filter results based on word boundaries.
+   * @param {Boolean} excludeHeadings - Whether to exclude noncanonical OSIS, ThML and GBF headings from phrase and multi word searches (requires a SWORD build with SEARCHFLAG_EXCLUDEHEADINGS).
    * @return {Promise}
    */
   async getModuleSearchResults(moduleCode,
@@ -679,7 +680,8 @@ class NodeSwordInterface {
                                searchScope = "BIBLE",
                                isCaseSensitive = false,
                                useExtendedVerseBoundaries = false,
-                               filterOnWordBoundaries = false) {
+                               filterOnWordBoundaries = false,
+                               excludeHeadings = false) {
 
     if (progressCB === undefined) {
       progressCB = function(progress) {};
@@ -709,6 +711,7 @@ class NodeSwordInterface {
                                                       isCaseSensitive,
                                                       useExtendedVerseBoundaries,
                                                       filterOnWordBoundaries,
+                                                      excludeHeadings,
                                                       progressCB,
                                                       function(searchResults) {
             releaseSearchLock();

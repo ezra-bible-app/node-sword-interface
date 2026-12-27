@@ -39,7 +39,8 @@ void ModuleSearchWorker::Execute(const ExecutionProgress& progress)
                                                                          this->_customBookScope,
                                                                          this->_isCaseSensitive,
                                                                          this->_useExtendedVerseBoundaries,
-                                                                         this->_filterOnWordBoundaries); // Pass the parameter
+                                                                         this->_filterOnWordBoundaries,
+                                                                         this->_excludeHeadings);
     
     if (this->_searchTerminated) {
       this->_stdSearchResults.clear();

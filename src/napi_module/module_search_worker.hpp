@@ -40,7 +40,8 @@ public:
                        std::string customBookScope="",
                        bool isCaseSensitive=false,
                        bool useExtendedVerseBoundaries=false,
-                       bool filterOnWordBoundaries=false)
+                       bool filterOnWordBoundaries=false,
+                       bool excludeHeadings=false)
 
         : ProgressWorker(repoInterface, jsProgressCallback, callback),
         _searchMutex(searchMutex),
@@ -53,6 +54,7 @@ public:
         _isCaseSensitive(isCaseSensitive),
         _useExtendedVerseBoundaries(useExtendedVerseBoundaries),
         _filterOnWordBoundaries(filterOnWordBoundaries),
+        _excludeHeadings(excludeHeadings),
         _searchTerminated(false) {
 
         this->_napiSwordHelper = new NapiSwordHelper(moduleHelper, moduleStore);
@@ -76,7 +78,8 @@ private:
     std::string _customBookScope;
     bool _isCaseSensitive;
     bool _useExtendedVerseBoundaries;
-    bool _filterOnWordBoundaries; // New member variable
+    bool _filterOnWordBoundaries;
+    bool _excludeHeadings;
     bool _searchTerminated;
 };
 

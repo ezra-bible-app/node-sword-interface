@@ -149,7 +149,7 @@ bool ModuleSearch::validateSearchParameters(SWModule* module, const string& sear
      return true;
  }
 
-int ModuleSearch::getSearchFlags(bool isCaseSensitive, bool useExtendedVerseBoundaries)
+int ModuleSearch::getSearchFlags(bool isCaseSensitive, bool useExtendedVerseBoundaries, bool excludeHeadings)
 {
      int flags = 0;
 
@@ -159,6 +159,10 @@ int ModuleSearch::getSearchFlags(bool isCaseSensitive, bool useExtendedVerseBoun
 
      if (!useExtendedVerseBoundaries) {
          flags |= SWModule::SEARCHFLAG_STRICTBOUNDARIES;
+     }
+
+     if (excludeHeadings) {
+         flags |= SWModule::SEARCHFLAG_EXCLUDEHEADINGS;
      }
 
      return flags;
@@ -321,7 +325,8 @@ vector<Verse> ModuleSearch::getModuleSearchResults(string moduleName,
                                                     string customBookScope,
                                                     bool isCaseSensitive,
                                                     bool useExtendedVerseBoundaries,
-                                                    bool filterOnWordBoundaries)
+                                                    bool filterOnWordBoundaries,
+                                                    bool excludeHeadings)
 {
      this->_currentModuleName = moduleName;
      SWModule* module = this->_moduleStore.getSearchSwMgr()->getModule(moduleName.c_str());
@@ -333,7 +338,7 @@ vector<Verse> ModuleSearch::getModuleSearchResults(string moduleName,
          return searchResults;
      }
 
-     int flags = getSearchFlags(isCaseSensitive, useExtendedVerseBoundaries);
+     int flags = getSearchFlags(isCaseSensitive, useExtendedVerseBoundaries, excludeHeadings);
 
      if (searchScope == SearchScope::BOOK && customBookScope.empty()) {
          searchScope = SearchScope::BIBLE;

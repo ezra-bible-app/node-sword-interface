@@ -63,7 +63,8 @@ public:
                                               std::string customBookScope="",
                                               bool isCaseSensitive=false,
                                               bool useExtendedVerseBoundaries=false,
-                                              bool filterOnWordBoundaries=false);
+                                              bool filterOnWordBoundaries=false,
+                                              bool excludeHeadings=false);
 
     bool isValidBookScope(const std::string& moduleName, const std::string& customBookScope);
     
@@ -73,7 +74,7 @@ private:
     sword::ListKey getScopeKey(sword::SWModule* module, SearchScope scope, const std::string& customBookScope = "");
     
     bool validateSearchParameters(sword::SWModule* module, const std::string& searchTerm);
-    int getSearchFlags(bool isCaseSensitive, bool useExtendedVerseBoundaries);
+    int getSearchFlags(bool isCaseSensitive, bool useExtendedVerseBoundaries, bool excludeHeadings);
     std::string prepareStrongsSearchTerm(std::string searchTerm, SearchType searchType, sword::SWModule* module);
     std::vector<std::string> getSearchResultReferences(sword::SWModule* module, sword::ListKey& listKey, 
                                                        const std::string& searchTerm, SearchType searchType,
