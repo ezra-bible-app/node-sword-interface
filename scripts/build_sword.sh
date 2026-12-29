@@ -165,9 +165,30 @@ make -j8 sword_static
 
 # For iOS: remove SWORD's bundled minizip objects from libsword.a to avoid
 # duplicate symbols when -all_load is used in the dylib link step.
+strip_minizip_objects() {
+  # Not piped directly, so that set -e catches a failing ar -t.
+  members=$(ar -t "$1")
+  printf '%s\n' "$members" | grep -iE 'unzip|ioapi' | while IFS= read -r obj; do
+    ar -d "$1" "$obj"
+  done
+}
+
 if [ "$1" = "--ios" ] ; then
   echo "-- Stripping SWORD's bundled minizip objects from libsword.a"
-  ar -t libsword.a | grep -iE 'unzip|ioapi' | while IFS= read -r obj; do
-    ar -d libsword.a "$obj"
-  done
+  archs=$(lipo -archs libsword.a)
+  set -- $archs
+
+  if [ $# -gt 1 ]; then
+    # ar cannot handle universal archives, so strip each slice separately
+    slices=""
+    for arch in "$@"; do
+      lipo libsword.a -thin "$arch" -output "libsword-$arch.a"
+      strip_minizip_objects "libsword-$arch.a"
+      slices="$slices libsword-$arch.a"
+    done
+    lipo -create $slices -output libsword.a
+    rm $slices
+  else
+    strip_minizip_objects libsword.a
+  fi
 fi

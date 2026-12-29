@@ -80,10 +80,40 @@ elif [ "$1" = -C ] && [ "$2" = sword ] && [ "$3" = checkout ]; then
 fi
 exec "$REAL_GIT" "$@"
 `, { mode: 0o755 });
-  for (const command of ['cmake', 'make', 'ar']) {
+  // Fake archives list one member per line; universal ones prefix each line with "<arch> ".
+  const stubs = {
+    cmake: ':',
+    make: `for arch in $FIXTURE_ARCHS; do
+  for obj in swmgr.c.o unzip.c.o ioapi.c.o; do
+    case "$FIXTURE_ARCHS" in *' '*) echo "$arch $obj" ;; *) echo "$obj" ;; esac
+  done
+done > libsword.a`,
+    ar: `if grep -q ' ' "$2"; then echo "ar: $2 is a fat file" >&2; exit 1; fi
+if [ "$1" = -d ]; then
+  [ -z "$AR_DELETE_FAILS" ] || exit 1
+  grep -vxF "$3" "$2" > "$2.tmp"
+  mv "$2.tmp" "$2"
+else
+  cat "$2"
+fi`,
+    lipo: `if [ "$1" = -archs ]; then
+  echo $FIXTURE_ARCHS
+elif [ "$2" = -thin ]; then
+  sed -n "s/^$3 //p" "$1" > "$5"
+else
+  shift
+  while [ "$1" != -output ]; do
+    arch=\${1#libsword-}
+    sed "s/^/\${arch%.a} /" "$1"
+    shift
+  done > lipo.tmp
+  mv lipo.tmp "$2"
+fi`,
+  };
+  for (const [command, body] of Object.entries(stubs)) {
     fs.writeFileSync(path.join(bin, command), `#!/bin/sh
 printf '%s\\n' '${command}' >> "$BUILD_LOG"
-${command === 'make' ? 'touch libsword.a' : ':'}
+${body}
 `, { mode: 0o755 });
   }
 });
@@ -108,6 +138,7 @@ function runBuild(platform, overrides = {}) {
       GIT_LOG: path.join(workspace, 'git.log'),
       BUILD_LOG: path.join(workspace, 'build.log'),
       LINK_SYSTEM_SWORD: '0',
+      FIXTURE_ARCHS: 'arm64',
       ANDROID_NDK_HOME: '/fixture/ndk',
       ...overrides,
     },
@@ -164,6 +195,22 @@ for (const platform of ['--android', '--ios']) {
       assert.equal(fs.existsSync(path.join(workspace, 'build.log')), false);
     });
   }
+}
+
+for (const [archs, expected] of [
+  ['arm64', 'swmgr.c.o\n'],
+  ['arm64 x86_64', 'arm64 swmgr.c.o\nx86_64 swmgr.c.o\n'],
+]) {
+  test(`--ios: strips minizip objects from a ${archs} archive`, () => {
+    assertSuccess(runBuild('--ios', { FIXTURE_ARCHS: archs }));
+    const buildDir = path.join(workspace, 'sword_build');
+    assert.equal(fs.readFileSync(path.join(buildDir, 'libsword.a'), 'utf8'), expected);
+    assert.deepEqual(fs.readdirSync(buildDir), ['libsword.a']);
+  });
+
+  test(`--ios: fails when stripping a ${archs} archive fails`, () => {
+    assert.notEqual(runBuild('--ios', { FIXTURE_ARCHS: archs, AR_DELETE_FAILS: '1' }).status, 0);
+  });
 }
 
 test('rejects an incomplete SWORD checkout instead of using an enclosing Git repository', () => {
