@@ -160,3 +160,8 @@ The native addon is built with `node-gyp`. After the platform dependencies above
 
 The build scripts compile SWORD locally on macOS, Linux, Android and iOS. On Windows they download the
 matching prebuilt SWORD library artifacts. Use `npm run clean` to remove native build output.
+Android and iOS builds reuse an existing `biblesync` directory containing `CMakeLists.txt`,
+`src/biblesync.cc`, and `include/biblesync.hh`, without changing its version; otherwise they clone
+BibleSync 2.1.0. An incomplete existing directory must be removed or restored before building.
+Existing SWORD Git checkouts are reused and checked out at the required revision; the local SWORD
+patch is applied only if needed.
